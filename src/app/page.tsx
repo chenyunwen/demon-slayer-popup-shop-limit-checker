@@ -1,11 +1,11 @@
-import PurchaseRuleChecker from "@/components/pages/purchase-rule-checker";
+import ProductPlacementLayout from "@/components/pages/product-placement-layout";
 // import Image from "next/image";
 
 export default function Home() {
   return (
     <div className="w-full">
       <main className="w-full">
-        <PurchaseRuleChecker />
+        <ProductPlacementLayout />
       </main>
       <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
         {/* <a

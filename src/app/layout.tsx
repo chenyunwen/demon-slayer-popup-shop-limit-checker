@@ -13,9 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "鬼滅百景｜購物數量計算器",
-  description:
-    "幫助你快速統計 ufotable WEBSHOP POP-UP展《鬼滅百景》商品購買數量，自動計算各系列限制與總數量。",
+  title: "ufotable WEBSHOP POP-UP展｜小工具集",
+  description: "ufotable WEBSHOP POP-UP展《鬼滅之刃》相關小工具集。",
 };
 
 export default function RootLayout({
