@@ -192,8 +192,16 @@ function drawVerticalLabel(
   });
 }
 
-function visitCaption(session: string, name: string) {
+function formatVisitDate(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return "";
+  return `${Number(match[2])}/${Number(match[3])}`;
+}
+
+function visitCaption(date: string, session: string, name: string) {
   const parts = [];
+  const formattedDate = formatVisitDate(date);
+  if (formattedDate) parts.push(`日期 ${formattedDate}`);
   if (session) parts.push(`場次 ${session}`);
   if (name) parts.push(name);
   return parts.join("　");
@@ -239,10 +247,18 @@ export function renderBoothPreview(
   labels: Record<string, string>,
   columns: number,
   rows: number,
-  visit: { session: string; name: string } = { session: "", name: "" },
+  visit: { date: string; session: string; name: string } = {
+    date: "",
+    session: "",
+    name: "",
+  },
   zones: BoothZone[] = []
 ) {
-  const caption = visitCaption(visit.session.trim(), visit.name.trim());
+  const caption = visitCaption(
+    visit.date.trim(),
+    visit.session.trim(),
+    visit.name.trim(),
+  );
   const captionHeight = caption ? CAPTION_HEIGHT : 0;
   const columnTracks = tracks(COLUMN_WEIGHTS.slice(0, columns), PAD_X, COLUMN_UNIT);
   const rowTracks = tracks(ROW_WEIGHTS.slice(0, rows), PAD_TOP + captionHeight, ROW_UNIT);

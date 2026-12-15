@@ -3,8 +3,10 @@ import PageIntro from "../page-intro-2026";
 
 export default function ProductPlacementLayout() {
   return (
-    <div className="p-6 max-w-5xl mx-auto">
-      <h1 className="text-2xl font-semibold">鬼滅百景｜商品擺放位置圖</h1>
+    <div className="mx-auto max-w-5xl px-4 py-5 sm:p-6">
+      <h1 className="text-2xl font-semibold">
+        2026 鬼滅之刃展｜商品擺放位置圖
+      </h1>
       <PageIntro />
       <BoothFloorPlan />
     </div>

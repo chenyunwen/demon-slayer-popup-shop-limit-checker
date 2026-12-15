@@ -237,6 +237,15 @@ function buildZones(): BoothZone[] {
 const CABINETS = buildCabinets();
 const ZONES = buildZones();
 
+function downloadPreview(url: string) {
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "商品擺放位置圖.png";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
 function formatDateKey(date: Date) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
@@ -334,8 +343,8 @@ export default function BoothFloorPlan() {
 
   return (
     <div className="mt-6">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-wrap items-end gap-3">
+      <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+        <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end">
           <label className="flex flex-col gap-1 text-sm">
             日期
             <select
@@ -347,7 +356,7 @@ export default function BoothFloorPlan() {
                   date: event.target.value,
                 }))
               }
-              className="rounded-md border border-[var(--booth-edge)]/70 bg-[var(--booth-field)] px-2 py-1 text-[var(--booth-text)] outline-none focus:border-[var(--booth-edge)]"
+              className="min-h-11 w-full rounded-md border border-[var(--booth-edge)]/70 bg-[var(--booth-field)] px-2 py-2 text-base text-[var(--booth-text)] outline-none focus:border-[var(--booth-edge)] sm:min-h-0 sm:w-auto sm:py-1 sm:text-sm"
             >
               <option value="">請選擇</option>
               {dates.map((date) => (
@@ -368,7 +377,7 @@ export default function BoothFloorPlan() {
                   session: event.target.value,
                 }))
               }
-              className="rounded-md border border-[var(--booth-edge)]/70 bg-[var(--booth-field)] px-2 py-1 text-[var(--booth-text)] outline-none focus:border-[var(--booth-edge)]"
+              className="min-h-11 w-full rounded-md border border-[var(--booth-edge)]/70 bg-[var(--booth-field)] px-2 py-2 text-base text-[var(--booth-text)] outline-none focus:border-[var(--booth-edge)] sm:min-h-0 sm:w-auto sm:py-1 sm:text-sm"
             >
               <option value="">請選擇</option>
               {SESSIONS.map((session) => (
@@ -378,23 +387,23 @@ export default function BoothFloorPlan() {
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-sm">
-            姓名或帳號（選填）
+          <label className="col-span-2 flex flex-col gap-1 text-sm sm:col-span-1">
+            在圖片上顯示的暱稱或帳號（選填）
             <input
-              aria-label="姓名或帳號"
+              aria-label="在圖片上顯示的暱稱或帳號"
               value={visit.name}
-              placeholder="姓名或帳號"
+              placeholder="暱稱或帳號"
               onChange={(event) =>
                 setVisit((current) => ({
                   ...current,
                   name: event.target.value,
                 }))
               }
-              className="w-40 rounded-md border border-[var(--booth-edge)]/70 bg-[var(--booth-field)] px-2 py-1 text-[var(--booth-text)] outline-none placeholder:text-[var(--booth-placeholder)] focus:border-[var(--booth-edge)]"
+              className="min-h-11 w-full rounded-md border border-[var(--booth-edge)]/70 bg-[var(--booth-field)] px-2 py-2 text-base text-[var(--booth-text)] outline-none placeholder:text-[var(--booth-placeholder)] focus:border-[var(--booth-edge)] sm:min-h-0 sm:w-40 sm:py-1 sm:text-sm"
             />
           </label>
         </div>
-        <div className="flex gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex">
           <button
             type="button"
             onClick={() =>
@@ -405,6 +414,7 @@ export default function BoothFloorPlan() {
                   COLUMNS,
                   ROWS,
                   {
+                    date: visit.date,
                     session: visit.session,
                     name: visit.name,
                   },
@@ -412,9 +422,9 @@ export default function BoothFloorPlan() {
                 ),
               )
             }
-            className="rounded-md border border-[var(--booth-edge)]/70 px-3 py-1 text-sm text-[var(--booth-border)] dark:text-[var(--booth-edge)]"
+            className="min-h-11 rounded-md border border-[var(--booth-edge)] bg-[var(--booth-edge)] px-3 py-2 text-base text-white sm:min-h-0 sm:py-1 sm:text-sm"
           >
-            預覽
+            產生圖片
           </button>
           <button
             type="button"
@@ -422,111 +432,116 @@ export default function BoothFloorPlan() {
               setLabels({});
               setVisit(EMPTY_VISIT);
             }}
-            className="rounded-md border border-[var(--booth-edge)]/70 px-3 py-1 text-sm text-[var(--booth-border)] dark:text-[var(--booth-edge)]"
+            className="min-h-11 rounded-md border border-[var(--booth-edge)]/70 px-3 py-2 text-base text-[var(--booth-border)] sm:min-h-0 sm:py-1 sm:text-sm dark:text-[var(--booth-edge)]"
           >
             清除全部內容
           </button>
         </div>
       </div>
-      <div className="rounded-md border border-[var(--booth-floor-border)] bg-[var(--booth-floor)] p-3 pb-12">
-        <div
-          className="grid w-full gap-1.5"
-          style={{
-            gridTemplateColumns: COLUMN_WEIGHTS.map(
-              (weight) => `${weight}fr`,
-            ).join(" "),
-            gridTemplateRows: ROW_WEIGHTS.slice(0, ROWS)
-              .map((weight) => `${weight}fr`)
-              .join(" "),
-            aspectRatio: `${COLUMN_WEIGHTS.reduce((sum, weight) => sum + weight, 0) * 64} / ${ROW_WEIGHTS.reduce((sum, weight) => sum + weight, 0) * 42}`,
-          }}
-        >
-          {CABINETS.map((cabinet) => (
-            <div
-              key={cabinet.key}
-              className="relative"
-              style={{
-                gridColumn: `${cabinet.column + 1} / span ${cabinet.columnSpan}`,
-                gridRow: `${cabinet.row + 1} / span ${cabinet.rowSpan}`,
-              }}
-            >
+      <p className="mb-2 text-xs text-subText sm:hidden">
+        平面圖可左右滑動，點選框格即可輸入商品。
+      </p>
+      <div className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:overflow-visible sm:px-0">
+        <div className="min-w-[720px] rounded-md border border-[var(--booth-floor-border)] bg-[var(--booth-floor)] p-3 pb-12 sm:min-w-0">
+          <div
+            className="grid w-full gap-1.5"
+            style={{
+              gridTemplateColumns: COLUMN_WEIGHTS.map(
+                (weight) => `${weight}fr`,
+              ).join(" "),
+              gridTemplateRows: ROW_WEIGHTS.slice(0, ROWS)
+                .map((weight) => `${weight}fr`)
+                .join(" "),
+              aspectRatio: `${COLUMN_WEIGHTS.reduce((sum, weight) => sum + weight, 0) * 64} / ${ROW_WEIGHTS.reduce((sum, weight) => sum + weight, 0) * 42}`,
+            }}
+          >
+            {CABINETS.map((cabinet) => (
               <div
-                className={`absolute overflow-hidden rounded-[2px] border border-[var(--booth-border)] bg-[var(--booth-cabinet)] ${CABINET_BOX[cabinet.facing]}`}
-              >
-                <span
-                  className={`absolute bg-[var(--booth-edge)] ${PRODUCT_EDGE[cabinet.facing]}`}
-                />
-              </div>
-              {cabinet.facing !== "none" && (
-                <textarea
-                  aria-label={INPUT_LABEL[cabinet.facing]}
-                  rows={1}
-                  value={labels[cabinet.key] ?? ""}
-                  placeholder="商品"
-                  onChange={(event) =>
-                    setLabels((current) => ({
-                      ...current,
-                      [cabinet.key]: event.target.value,
-                    }))
-                  }
-                  className={`absolute z-10 min-h-0 resize-none content-center overflow-auto rounded-sm border border-[var(--booth-edge)]/70 bg-[var(--booth-field)] px-0.5 py-0 text-center text-[12px] leading-[14px] text-[var(--booth-text)] outline-none placeholder:text-[var(--booth-placeholder)] focus:border-[var(--booth-edge)] ${INPUT_POSITION[cabinet.facing]}`}
-                  style={
-                    cabinet.facing === "down" && cabinet.column === 1
-                      ? { left: 36 }
-                      : cabinet.facing === "down" && cabinet.column === 9
-                        ? { right: 36 }
-                        : undefined
-                  }
-                />
-              )}
-            </div>
-          ))}
-          {ZONES.map((zone) => (
-            <Fragment
-              key={`${zone.label}-${zone.cells[0].row}-${zone.cells[0].column}`}
-            >
-              {zone.cells.map((cell) => (
-                <div
-                  key={`${zone.label}-border-${cell.row}-${cell.column}`}
-                  className="z-[1] bg-[var(--booth-border)]"
-                  style={{
-                    gridColumn: cell.column + 1,
-                    gridRow: cell.row + 1,
-                    width: "calc(100% + 12px)",
-                    height: "calc(100% + 12px)",
-                    margin: -6,
-                  }}
-                />
-              ))}
-              {zone.cells.map((cell) => (
-                <div
-                  key={`${zone.label}-fill-${cell.row}-${cell.column}`}
-                  className="z-[2] bg-[var(--booth-cabinet)]"
-                  style={{
-                    gridColumn: cell.column + 1,
-                    gridRow: cell.row + 1,
-                    width: "calc(100% + 10px)",
-                    height: "calc(100% + 10px)",
-                    margin: -5,
-                  }}
-                />
-              ))}
-              <div
-                className="pointer-events-none z-[3] flex items-center justify-center text-sm text-[var(--booth-text)]"
+                key={cabinet.key}
+                className="relative"
                 style={{
-                  gridColumn: `${zone.labelColumn + 1} / span ${zone.labelColumnSpan}`,
-                  gridRow: `${zone.labelRow + 1} / span ${zone.labelRowSpan}`,
+                  gridColumn: `${cabinet.column + 1} / span ${cabinet.columnSpan}`,
+                  gridRow: `${cabinet.row + 1} / span ${cabinet.rowSpan}`,
                 }}
               >
-                {zone.label}
+                <div
+                  className={`absolute overflow-hidden rounded-[2px] border border-[var(--booth-border)] bg-[var(--booth-cabinet)] ${CABINET_BOX[cabinet.facing]}`}
+                >
+                  <span
+                    className={`absolute bg-[var(--booth-edge)] ${PRODUCT_EDGE[cabinet.facing]}`}
+                  />
+                </div>
+                {cabinet.facing !== "none" && (
+                  <textarea
+                    aria-label={INPUT_LABEL[cabinet.facing]}
+                    rows={1}
+                    value={labels[cabinet.key] ?? ""}
+                    placeholder="商品"
+                    onChange={(event) =>
+                      setLabels((current) => ({
+                        ...current,
+                        [cabinet.key]: event.target.value,
+                      }))
+                    }
+                    className={`absolute z-10 min-h-0 resize-none content-center overflow-auto rounded-sm border border-[var(--booth-edge)]/70 bg-[var(--booth-field)] px-1 py-0 text-center text-base leading-none text-[var(--booth-text)] outline-none placeholder:text-[var(--booth-placeholder)] focus:border-[var(--booth-edge)] sm:px-0.5 sm:text-[12px] sm:leading-[14px] ${INPUT_POSITION[cabinet.facing]}`}
+                    style={
+                      cabinet.facing === "down" && cabinet.column === 1
+                        ? { left: 36 }
+                        : cabinet.facing === "down" && cabinet.column === 9
+                          ? { right: 36 }
+                          : undefined
+                    }
+                  />
+                )}
               </div>
-            </Fragment>
-          ))}
+            ))}
+            {ZONES.map((zone) => (
+              <Fragment
+                key={`${zone.label}-${zone.cells[0].row}-${zone.cells[0].column}`}
+              >
+                {zone.cells.map((cell) => (
+                  <div
+                    key={`${zone.label}-border-${cell.row}-${cell.column}`}
+                    className="z-[1] bg-[var(--booth-border)]"
+                    style={{
+                      gridColumn: cell.column + 1,
+                      gridRow: cell.row + 1,
+                      width: "calc(100% + 12px)",
+                      height: "calc(100% + 12px)",
+                      margin: -6,
+                    }}
+                  />
+                ))}
+                {zone.cells.map((cell) => (
+                  <div
+                    key={`${zone.label}-fill-${cell.row}-${cell.column}`}
+                    className="z-[2] bg-[var(--booth-cabinet)]"
+                    style={{
+                      gridColumn: cell.column + 1,
+                      gridRow: cell.row + 1,
+                      width: "calc(100% + 10px)",
+                      height: "calc(100% + 10px)",
+                      margin: -5,
+                    }}
+                  />
+                ))}
+                <div
+                  className="pointer-events-none z-[3] flex items-center justify-center text-sm text-[var(--booth-text)]"
+                  style={{
+                    gridColumn: `${zone.labelColumn + 1} / span ${zone.labelColumnSpan}`,
+                    gridRow: `${zone.labelRow + 1} / span ${zone.labelRowSpan}`,
+                  }}
+                >
+                  {zone.label}
+                </div>
+              </Fragment>
+            ))}
+          </div>
         </div>
       </div>
       {previewUrl && (
         <div
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 p-4"
+          className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-black/70 p-4"
           onClick={() => setPreviewUrl(null)}
         >
           <div
@@ -535,16 +550,25 @@ export default function BoothFloorPlan() {
           >
             <img
               src={previewUrl}
-              alt="商品擺放位置圖預覽"
-              className="max-h-[80vh] w-auto max-w-full object-contain"
+              alt="商品擺放位置圖"
+              className="max-h-[calc(100dvh-7.5rem)] w-auto max-w-full object-contain"
             />
-            <button
-              type="button"
-              onClick={() => setPreviewUrl(null)}
-              className="rounded-md border border-[var(--booth-edge)]/70 px-3 py-1 text-sm text-[#e7eef8]"
-            >
-              關閉
-            </button>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => downloadPreview(previewUrl)}
+                className="min-h-11 rounded-md border border-[var(--booth-edge)] bg-[var(--booth-edge)] px-3 py-2 text-base text-white"
+              >
+                下載圖片
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewUrl(null)}
+                className="min-h-11 rounded-md border border-[#e7eef8]/70 px-3 py-2 text-base text-[#e7eef8]"
+              >
+                關閉
+              </button>
+            </div>
           </div>
         </div>
       )}
