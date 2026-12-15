@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 
 import {
+  BoothZone,
   COLUMN_WEIGHTS,
   ROW_WEIGHTS,
   renderBoothPreview,
@@ -34,6 +35,9 @@ const FLOOR_PLAN = [
   "ROOOOOOOOOL",
   "ROUUUOUUUOL",
   "RODDDODDDOL",
+  "COOOOOOOOOO",
+  "COOOOOOOOOO",
+  "CCCCTTOOOOO",
 ] as const;
 
 const COLUMNS = FLOOR_PLAN[0].length;
@@ -85,6 +89,11 @@ const INPUT_LABEL: Record<Exclude<Facing, "none">, string> = {
   right: "右方商品",
 };
 
+const ZONE_LABEL = {
+  C: "櫃台",
+  T: "領票區",
+} as const;
+
 function buildCabinets(): Cabinet[] {
   const cabinets: Cabinet[] = [];
 
@@ -127,7 +136,94 @@ function buildCabinets(): Cabinet[] {
   return cabinets;
 }
 
+function largestRectangle(cells: { row: number; column: number }[]) {
+  const filled = new Set(cells.map((cell) => `${cell.row},${cell.column}`));
+  let best = {
+    labelRow: cells[0].row,
+    labelColumn: cells[0].column,
+    labelRowSpan: 1,
+    labelColumnSpan: 1,
+    area: 1,
+  };
+
+  cells.forEach((start) => {
+    cells.forEach((end) => {
+      if (end.row < start.row || end.column < start.column) return;
+      for (let row = start.row; row <= end.row; row += 1) {
+        for (let column = start.column; column <= end.column; column += 1) {
+          if (!filled.has(`${row},${column}`)) return;
+        }
+      }
+      const labelRowSpan = end.row - start.row + 1;
+      const labelColumnSpan = end.column - start.column + 1;
+      const area = labelRowSpan * labelColumnSpan;
+      if (area <= best.area) return;
+      best = {
+        labelRow: start.row,
+        labelColumn: start.column,
+        labelRowSpan,
+        labelColumnSpan,
+        area,
+      };
+    });
+  });
+
+  return best;
+}
+
+function buildZones(): BoothZone[] {
+  const seen = new Set<string>();
+  const zones: BoothZone[] = [];
+
+  FLOOR_PLAN.forEach((line, row) => {
+    [...line].forEach((cell, column) => {
+      if (!(cell in ZONE_LABEL)) return;
+      const start = `${row},${column}`;
+      if (seen.has(start)) return;
+      const cells: { row: number; column: number }[] = [];
+      const stack = [{ row, column }];
+      seen.add(start);
+      while (stack.length > 0) {
+        const current = stack.pop();
+        if (!current) continue;
+        cells.push(current);
+        [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ].forEach(([rowOffset, columnOffset]) => {
+          const nextRow = current.row + rowOffset;
+          const nextColumn = current.column + columnOffset;
+          const key = `${nextRow},${nextColumn}`;
+          if (
+            nextRow < 0 ||
+            nextColumn < 0 ||
+            nextRow >= ROWS ||
+            nextColumn >= COLUMNS ||
+            seen.has(key) ||
+            FLOOR_PLAN[nextRow][nextColumn] !== cell
+          ) {
+            return;
+          }
+          seen.add(key);
+          stack.push({ row: nextRow, column: nextColumn });
+        });
+      }
+      const { area: _area, ...labelBox } = largestRectangle(cells);
+      zones.push({
+        label: ZONE_LABEL[cell],
+        cells,
+        ...labelBox,
+      });
+    });
+  });
+
+  return zones;
+}
+
 const CABINETS = buildCabinets();
+const ZONES = buildZones();
 
 function formatDateKey(date: Date) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -291,10 +387,17 @@ export default function BoothFloorPlan() {
             type="button"
             onClick={() =>
               setPreviewUrl(
-                renderBoothPreview(CABINETS, labels, COLUMNS, ROWS, {
-                  session: visit.session,
-                  name: visit.name,
-                }),
+                renderBoothPreview(
+                  CABINETS,
+                  labels,
+                  COLUMNS,
+                  ROWS,
+                  {
+                    session: visit.session,
+                    name: visit.name,
+                  },
+                  ZONES,
+                ),
               )
             }
             className="rounded-md border border-[var(--booth-edge)]/70 px-3 py-1 text-sm text-[var(--booth-border)] dark:text-[var(--booth-edge)]"
@@ -320,9 +423,9 @@ export default function BoothFloorPlan() {
             gridTemplateColumns: COLUMN_WEIGHTS.map(
               (weight) => `${weight}fr`,
             ).join(" "),
-            gridTemplateRows: ROW_WEIGHTS.map((weight) => `${weight}fr`).join(
-              " ",
-            ),
+            gridTemplateRows: ROW_WEIGHTS.slice(0, ROWS)
+              .map((weight) => `${weight}fr`)
+              .join(" "),
             aspectRatio: `${COLUMN_WEIGHTS.reduce((sum, weight) => sum + weight, 0) * 64} / ${ROW_WEIGHTS.reduce((sum, weight) => sum + weight, 0) * 42}`,
           }}
         >
@@ -363,6 +466,47 @@ export default function BoothFloorPlan() {
                 />
               )}
             </div>
+          ))}
+          {ZONES.map((zone) => (
+            <Fragment
+              key={`${zone.label}-${zone.cells[0].row}-${zone.cells[0].column}`}
+            >
+              {zone.cells.map((cell) => (
+                <div
+                  key={`${zone.label}-border-${cell.row}-${cell.column}`}
+                  className="z-[1] bg-[var(--booth-border)]"
+                  style={{
+                    gridColumn: cell.column + 1,
+                    gridRow: cell.row + 1,
+                    width: "calc(100% + 12px)",
+                    height: "calc(100% + 12px)",
+                    margin: -6,
+                  }}
+                />
+              ))}
+              {zone.cells.map((cell) => (
+                <div
+                  key={`${zone.label}-fill-${cell.row}-${cell.column}`}
+                  className="z-[2] bg-[var(--booth-cabinet)]"
+                  style={{
+                    gridColumn: cell.column + 1,
+                    gridRow: cell.row + 1,
+                    width: "calc(100% + 10px)",
+                    height: "calc(100% + 10px)",
+                    margin: -5,
+                  }}
+                />
+              ))}
+              <div
+                className="pointer-events-none z-[3] flex items-center justify-center text-sm text-[var(--booth-text)]"
+                style={{
+                  gridColumn: `${zone.labelColumn + 1} / span ${zone.labelColumnSpan}`,
+                  gridRow: `${zone.labelRow + 1} / span ${zone.labelRowSpan}`,
+                }}
+              >
+                {zone.label}
+              </div>
+            </Fragment>
           ))}
         </div>
       </div>

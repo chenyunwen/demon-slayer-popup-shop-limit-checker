@@ -7,8 +7,17 @@ export type BoothPreviewCabinet = {
   facing: "up" | "down" | "left" | "right" | "none";
 };
 
+export type BoothZone = {
+  label: string;
+  cells: { row: number; column: number }[];
+  labelRow: number;
+  labelColumn: number;
+  labelRowSpan: number;
+  labelColumnSpan: number;
+};
+
 export const COLUMN_WEIGHTS = [0.4, 1.5, 1, 1, 1, 1.15, 1, 1, 1, 1.5, 0.4];
-export const ROW_WEIGHTS = [0.6, 1.6, 0.6, 0.6, 1.6, 0.6, 0.6, 1.6, 0.6, 0.6];
+export const ROW_WEIGHTS = [0.6, 1.6, 0.6, 0.6, 1.6, 0.6, 0.6, 1.6, 0.6, 0.6, 1.6, 0.8, 0.8, 1];
 
 const COLUMN_UNIT = 64;
 const ROW_UNIT = 42;
@@ -190,12 +199,48 @@ function visitCaption(session: string, name: string) {
   return parts.join("　");
 }
 
+function drawZone(
+  context: CanvasRenderingContext2D,
+  zone: BoothZone,
+  columnTracks: Track[],
+  rowTracks: Track[],
+  palette: Palette
+) {
+  const outset = GAP;
+  const rects = zone.cells.map((cell) => {
+    const column = columnTracks[cell.column];
+    const row = rowTracks[cell.row];
+    return {
+      x: column.start - outset,
+      y: row.start - outset,
+      width: column.size + outset * 2,
+      height: row.size + outset * 2,
+    };
+  });
+  context.fillStyle = palette.border;
+  rects.forEach((rect) => context.fillRect(rect.x, rect.y, rect.width, rect.height));
+  context.fillStyle = palette.cabinet;
+  rects.forEach((rect) =>
+    context.fillRect(rect.x + 1, rect.y + 1, rect.width - 2, rect.height - 2)
+  );
+  const x = columnTracks[zone.labelColumn].start;
+  const y = rowTracks[zone.labelRow].start;
+  const width = spanSize(columnTracks, zone.labelColumn, zone.labelColumnSpan);
+  const height = spanSize(rowTracks, zone.labelRow, zone.labelRowSpan);
+  context.fillStyle = palette.text;
+  context.font = `${FONT_SIZE}px ${FONT_FAMILY}`;
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText(zone.label, x + width / 2, y + height / 2);
+}
+
 export function renderBoothPreview(
   cabinets: BoothPreviewCabinet[],
   labels: Record<string, string>,
   columns: number,
   rows: number,
-  visit: { session: string; name: string } = { session: "", name: "" }
+  visit: { session: string; name: string } = { session: "", name: "" },
+  zones: BoothZone[] = []
 ) {
   const caption = visitCaption(visit.session.trim(), visit.name.trim());
   const captionHeight = caption ? CAPTION_HEIGHT : 0;
@@ -215,6 +260,8 @@ export function renderBoothPreview(
 
   context.fillStyle = palette.floor;
   context.fillRect(0, 0, width, height);
+
+  zones.forEach((zone) => drawZone(context, zone, columnTracks, rowTracks, palette));
 
   if (caption) {
     context.fillStyle = palette.text;
