@@ -5,6 +5,14 @@
   --foreground: #171717;
   --subText: #4a5565;
   --hint: #9098a4;
+  --booth-floor: #e4edf7;
+  --booth-floor-border: #c3d3e6;
+  --booth-cabinet: #f5f9fd;
+  --booth-border: #3e628c;
+  --booth-edge: #487dbe;
+  --booth-text: #1b2c44;
+  --booth-field: #fbfdff;
+  --booth-placeholder: #6d86a3;
 }
 
 @theme inline {
@@ -22,6 +30,14 @@
     --foreground: #ededed;
     --subText: #a0a8b4;
     --hint: #646e7e;
+    --booth-floor: #101820;
+    --booth-floor-border: #2c3e58;
+    --booth-cabinet: #1a283c;
+    --booth-border: #9bb4d4;
+    --booth-edge: #487dbe;
+    --booth-text: #e7eef8;
+    --booth-field: #121e30;
+    --booth-placeholder: #6d86a8;
   }
 }
 
@@ -36,7 +52,9 @@ button {
   cursor: pointer;
 
   /* 轉場動畫設定 */
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
 }
 
 button:hover {
