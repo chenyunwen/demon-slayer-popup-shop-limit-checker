@@ -76,10 +76,18 @@ const PRODUCT_EDGE: Record<Facing, string> = {
 };
 
 const INPUT_POSITION: Record<Exclude<Facing, "none">, string> = {
-  up: "bottom-[calc(100%+3px)] left-0 right-0 h-[115%]",
-  down: "top-[calc(100%+3px)] left-0 right-0 h-[115%]",
+  up: "bottom-[calc(50%+3px)] left-0 right-0 h-[165%]",
+  down: "top-[calc(50%+3px)] left-0 right-0 h-[165%]",
   left: "right-[calc(100%+3px)] top-0 h-full w-8 [writing-mode:vertical-rl]",
   right: "left-[calc(100%+3px)] top-0 h-full w-8 [writing-mode:vertical-lr]",
+};
+
+const CABINET_BOX: Record<Facing, string> = {
+  up: "inset-x-0 bottom-0 h-1/2",
+  down: "inset-x-0 top-0 h-1/2",
+  left: "inset-0",
+  right: "inset-0",
+  none: "inset-x-0 top-0 h-1/2",
 };
 
 const INPUT_LABEL: Record<Exclude<Facing, "none">, string> = {
@@ -171,13 +179,17 @@ function largestRectangle(cells: { row: number; column: number }[]) {
   return best;
 }
 
+function isZoneCell(cell: string): cell is keyof typeof ZONE_LABEL {
+  return cell in ZONE_LABEL;
+}
+
 function buildZones(): BoothZone[] {
   const seen = new Set<string>();
   const zones: BoothZone[] = [];
 
   FLOOR_PLAN.forEach((line, row) => {
     [...line].forEach((cell, column) => {
-      if (!(cell in ZONE_LABEL)) return;
+      if (!isZoneCell(cell)) return;
       const start = `${row},${column}`;
       if (seen.has(start)) return;
       const cells: { row: number; column: number }[] = [];
@@ -438,7 +450,9 @@ export default function BoothFloorPlan() {
                 gridRow: `${cabinet.row + 1} / span ${cabinet.rowSpan}`,
               }}
             >
-              <div className="absolute inset-0 overflow-hidden rounded-[2px] border border-[var(--booth-border)] bg-[var(--booth-cabinet)]">
+              <div
+                className={`absolute overflow-hidden rounded-[2px] border border-[var(--booth-border)] bg-[var(--booth-cabinet)] ${CABINET_BOX[cabinet.facing]}`}
+              >
                 <span
                   className={`absolute bg-[var(--booth-edge)] ${PRODUCT_EDGE[cabinet.facing]}`}
                 />

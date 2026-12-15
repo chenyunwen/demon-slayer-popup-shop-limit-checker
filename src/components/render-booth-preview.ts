@@ -281,8 +281,13 @@ export function renderBoothPreview(
     const boxWidth = spanSize(columnTracks, cabinet.column, cabinet.columnSpan);
     const boxHeight = spanSize(rowTracks, cabinet.row, cabinet.rowSpan);
 
+    const horizontal =
+      cabinet.facing === "up" || cabinet.facing === "down" || cabinet.facing === "none";
+    const cabinetHeight = horizontal ? boxHeight / 2 : boxHeight;
+    const cabinetY = cabinet.facing === "up" ? y + boxHeight / 2 : y;
+
     context.fillStyle = palette.cabinet;
-    roundRect(context, x, y, boxWidth, boxHeight, 2);
+    roundRect(context, x, cabinetY, boxWidth, cabinetHeight, 2);
     context.fill();
     context.strokeStyle = palette.border;
     context.lineWidth = 1;
@@ -291,13 +296,13 @@ export function renderBoothPreview(
     if (cabinet.facing !== "none") {
       context.fillStyle = palette.edge;
       if (cabinet.facing === "up") {
-        context.fillRect(x + 1, y + 1, boxWidth - 2, 4);
+        context.fillRect(x + 1, cabinetY + 1, boxWidth - 2, 4);
       } else if (cabinet.facing === "down") {
-        context.fillRect(x + 1, y + boxHeight - 5, boxWidth - 2, 4);
+        context.fillRect(x + 1, cabinetY + cabinetHeight - 5, boxWidth - 2, 4);
       } else if (cabinet.facing === "left") {
-        context.fillRect(x + 1, y + 1, 4, boxHeight - 2);
+        context.fillRect(x + 1, cabinetY + 1, 4, cabinetHeight - 2);
       } else {
-        context.fillRect(x + boxWidth - 5, y + 1, 4, boxHeight - 2);
+        context.fillRect(x + boxWidth - 5, cabinetY + 1, 4, cabinetHeight - 2);
       }
     }
 
@@ -307,7 +312,8 @@ export function renderBoothPreview(
 
     if (cabinet.facing === "up" || cabinet.facing === "down") {
       const neighbor = rowTracks[cabinet.facing === "up" ? cabinet.row - 1 : cabinet.row + 1];
-      const labelHeight = neighbor ? neighbor.size * 0.46 : PAD_BOTTOM - 8;
+      const labelHeight =
+        (neighbor ? neighbor.size * 0.46 : PAD_BOTTOM - 8) + boxHeight / 2;
       let labelX = x;
       let labelWidth = boxWidth;
       if (cabinet.facing === "down" && cabinet.column === 1) {
@@ -317,7 +323,9 @@ export function renderBoothPreview(
         labelWidth -= 40;
       }
       const labelY =
-        cabinet.facing === "up" ? y - 3 - labelHeight : y + boxHeight + 3;
+        cabinet.facing === "up"
+          ? y - 3 - (labelHeight - boxHeight / 2)
+          : y + boxHeight / 2 + 3;
       drawHorizontalLabel(context, text, labelX, labelY, labelWidth, labelHeight);
       return;
     }
